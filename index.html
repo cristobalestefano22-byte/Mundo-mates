@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b32">
+  <meta name="description" content="Juega Ludo en 3D con amigos y familia en el mismo dispositivo.">
+  <title>Ludo 3D</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Ludo 3D, inicio">
+        <span class="brand-mark" aria-hidden="true">🎲</span>
+        <span>
+          <strong>Ludo 3D</strong>
+          <small>Una partida para compartir</small>
+        </span>
+      </a>
+      <span class="header-note">Tira, avanza y llega a la meta</span>
+    </header>
+
+    <section id="setupScreen" class="setup-screen card" aria-labelledby="setupTitle">
+      <div class="setup-copy">
+        <p class="eyebrow">EL CLÁSICO DE SIEMPRE</p>
+        <h1 id="setupTitle">¿Cuántos van a jugar?</h1>
+        <p class="muted">Elijan sus colores, lancen el dado y lleven sus cuatro fichas hasta el centro.</p>
+      </div>
+      <div class="player-count" role="group" aria-label="Cantidad de jugadores">
+        <button type="button" class="count-choice" data-count="2" aria-pressed="false">
+          <span class="count-number">2</span><span>jugadores</span>
+        </button>
+        <button type="button" class="count-choice" data-count="3" aria-pressed="false">
+          <span class="count-number">3</span><span>jugadores</span>
+        </button>
+        <button type="button" class="count-choice" data-count="4" aria-pressed="true">
+          <span class="count-number">4</span><span>jugadores</span>
+        </button>
+      </div>
+      <button type="button" id="startGameBtn" class="primary start-button">Empezar partida <span aria-hidden="true">→</span></button>
+      <div class="quick-rules">
+        <span>🎲 Necesitas un 6 para salir</span>
+        <span>⭐ Las estrellas son casillas seguras</span>
+        <span>🏁 Llega al centro con número exacto</span>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="game-screen" hidden aria-label="Partida de Ludo">
+      <div class="game-heading">
+        <div class="turn-heading">
+          <span class="turn-indicator" id="turnIndicator" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">TURNO ACTUAL</p>
+            <h1 id="turnName" aria-live="polite">Rojo</h1>
+            <p id="turnSubtitle" class="muted">Tira el dado para empezar.</p>
+          </div>
+        </div>
+        <div class="heading-actions">
+          <button type="button" id="changePlayersBtn" class="quiet-button">Cambiar jugadores</button>
+          <button type="button" id="newGameBtn" class="new-game-button">↻ Nueva partida</button>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <section class="board-card card" aria-label="Tablero">
+          <div class="board-caption"><span>Tablero de juego</span><span class="board-caption-detail">Arrastra para girar · rueda para acercar</span></div>
+          <div class="board-scene">
+            <div id="board" class="board" role="group" aria-label="Tablero de Ludo"></div>
+          </div>
+        </section>
+
+        <aside class="game-sidebar">
+          <section class="control-card card" aria-labelledby="diceHeading">
+            <div class="control-title-row">
+              <div>
+                <p class="eyebrow">LANZAMIENTO</p>
+                <h2 id="diceHeading">Tu jugada</h2>
+              </div>
+              <div id="dieVisual" class="die-visual" aria-hidden="true">⚀</div>
+            </div>
+            <p id="gameMessage" class="game-message" aria-live="polite">Tira el dado para empezar.</p>
+            <div id="moveChoices" class="move-choices" role="group" aria-label="Fichas disponibles para mover" hidden></div>
+            <button type="button" id="rollBtn" class="primary roll-button">🎲 Tirar dado</button>
+            <button type="button" id="passBtn" class="pass-button" disabled>Pasar turno</button>
+          </section>
+
+          <section class="players-card card" aria-labelledby="playersHeading">
+            <div class="section-title-row">
+              <h2 id="playersHeading">Jugadores</h2>
+              <span id="playerCountLabel" class="small-label">4 en partida</span>
+            </div>
+            <ul id="playersList" class="players-list"></ul>
+          </section>
+
+          <details class="rules-card card">
+            <summary>Cómo jugar</summary>
+            <ul>
+              <li>Saca una ficha con un 6.</li>
+              <li>El número del dado indica cuántas casillas avanzas.</li>
+              <li>Si caes sobre una ficha rival, la mandas a su base. Las estrellas son seguras.</li>
+              <li>Necesitas el número exacto para entrar al centro.</li>
+              <li>Si sale 6, juegas otra vez.</li>
+            </ul>
+          </details>
+        </aside>
+      </div>
+    </section>
+
+    <div id="mathModal" class="math-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mathQuestionTitle">
+      <div class="math-modal-card card">
+        <p id="mathEffectLabel" class="eyebrow">CASILLA MATEMÁTICA</p>
+        <h2 id="mathQuestionTitle">Responde para activar el efecto</h2>
+        <p id="mathEffectDescription" class="math-effect-description"></p>
+        <p id="mathQuestion" class="math-question" aria-live="polite"></p>
+        <div id="mathAnswers" class="math-answers" role="group" aria-label="Opciones de respuesta"></div>
+        <p id="mathFeedback" class="math-feedback" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <footer class="page-footer"><span>Ludo 3D</span><span>Hecho para jugar en familia y con amigos</span></footer>
+  </main>
+</body>
+</html>
