@@ -131,6 +131,15 @@ h1, h2, p { margin-top: 0; }
 }
 .start-button { min-width: min(100%, 280px); min-height: 56px; font-size: 1.05rem; }
 .start-button span { padding-left: 8px; }
+.online-options { width: min(100%, 620px); padding: 18px; border: 1px solid #c7d7cd; border-radius: 18px; background: rgba(232,244,233,.68); }
+.online-options h2 { margin: 0 0 5px; font-size: 1.08rem; }
+.online-options > p { margin-bottom: 12px; font-size: .86rem; }
+.online-actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px; }
+.online-actions button { min-height: 44px; }
+.room-entry { display: grid; gap: 4px; color: var(--muted); font-size: .74rem; font-weight: 900; text-align: left; }
+.room-entry input { width: 116px; min-height: 44px; border: 2px solid #b5c8bc; border-radius: 12px; padding: .55rem .7rem; color: var(--ink); background: #fffdf7; font: inherit; font-size: .95rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.connection-status { min-height: 1.2em; margin: 10px 0 0 !important; color: var(--primary-dark); font-size: .82rem !important; font-weight: 800; }
+.online-game-status { padding: 8px 11px; border: 1px solid #a9c9b3; border-radius: 12px; color: var(--primary-dark); background: #e8f4e9; font-size: .78rem; font-weight: 900; }
 .quick-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; color: var(--muted); font-size: .76rem; font-weight: 800; }
 .game-screen { animation: rise-in .35s ease both; }
 .game-heading { justify-content: space-between; gap: 16px; margin: 0 0 16px; }

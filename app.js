@@ -115,6 +115,11 @@ try {
     pass: $("#passBtn"),
     players: $("#playersList"),
     playerCount: $("#playerCountLabel"),
+    createRoom: $("#createRoomBtn"),
+    joinRoom: $("#joinRoomBtn"),
+    roomCode: $("#roomCodeInput"),
+    connectionStatus: $("#connectionStatus"),
+    onlineGameStatus: $("#onlineGameStatus"),
     newGame: $("#newGameBtn"),
     changePlayers: $("#changePlayersBtn"),
     mathModal: $("#mathModal"),
@@ -140,6 +145,11 @@ try {
   let threeReady = false;
   let threeFailed = false;
   let pointerStart = null;
+  let peer = null;
+  let connection = null;
+  let onlineRole = null;
+  let localColor = null;
+  let handlingRemoteCommand = false;
 
   const pawnMeshes = new Map();
   const baseSlots = new Map();
@@ -561,6 +571,182 @@ try {
     ui.turnSubtitle.textContent = message;
   }
 
+  function setConnectionStatus(message) {
+    ui.connectionStatus.textContent = message;
+  }
+
+  function isLocalTurn() {
+    return !onlineRole || handlingRemoteCommand || currentPlayer().color === localColor;
+  }
+
+  function sendGameState() {
+    if (onlineRole !== "host" || !connection || !connection.open || !game) return;
+    try {
+      connection.send({ type: "state", game, count: chosenCount });
+    } catch (error) {
+      console.error("No se pudo sincronizar la partida online.", error);
+      setConnectionStatus("Se perdió la conexión con la sala.");
+    }
+  }
+
+  function sendRemoteCommand(command) {
+    if (onlineRole !== "guest" || !connection || !connection.open) {
+      setMessage("No hay conexión con la sala.");
+      return;
+    }
+    try {
+      connection.send({ type: "command", command });
+    } catch (error) {
+      console.error("No se pudo enviar la jugada online.", error);
+      setConnectionStatus("No se pudo enviar la jugada. Revisa la conexión.");
+    }
+  }
+
+  async function handleRemoteCommand(command) {
+    if (onlineRole !== "host" || !game || !command || currentPlayer().color !== "yellow" ||
+        game.busy || game.winner || typeof command.type !== "string") return;
+    handlingRemoteCommand = true;
+    try {
+      if (command.type === "roll") await rollDie();
+      else if (command.type === "pass") passTurn();
+      else if (command.type === "move" && Number.isInteger(command.pieceIndex)) {
+        await choosePiece("yellow", command.pieceIndex);
+      }
+    } finally {
+      handlingRemoteCommand = false;
+    }
+  }
+
+  function attachPeerConnection(dataConnection, role) {
+    connection = dataConnection;
+    dataConnection.on("open", () => {
+      if (role === "host") {
+        setConnectionStatus("¡Conectado! La partida online va a comenzar.");
+        startGame(2);
+      } else {
+        setConnectionStatus("Conectado. Esperando la partida del anfitrión…");
+      }
+    });
+    dataConnection.on("data", (data) => {
+      if (!data || typeof data !== "object") return;
+      if (role === "host" && data.type === "command") {
+        void handleRemoteCommand(data.command);
+      } else if (role === "guest" && data.type === "state" && data.game &&
+          Array.isArray(data.game.players) && Number.isInteger(data.game.turn)) {
+        game = data.game;
+        chosenCount = data.count;
+        ui.setup.hidden = true;
+        ui.game.hidden = false;
+        ui.onlineGameStatus.hidden = false;
+        ui.onlineGameStatus.textContent = "Online · invitado (Amarillo)";
+        ui.die.textContent = game.die ? DIE_GLYPHS[game.die] : "⚀";
+        buildBoard();
+        renderControls();
+      }
+    });
+    dataConnection.on("close", () => {
+      if (connection !== dataConnection) return;
+      connection = null;
+      setConnectionStatus("La otra persona se desconectó.");
+      if (onlineRole) ui.onlineGameStatus.textContent = "Desconectado";
+    });
+    dataConnection.on("error", (error) => {
+      console.error("Error en la conexión online.", error);
+      setConnectionStatus("Error de conexión. Comprueba el código e inténtalo de nuevo.");
+    });
+  }
+
+  function closeOnlineConnection() {
+    onlineRole = null;
+    localColor = null;
+    handlingRemoteCommand = false;
+    const oldConnection = connection;
+    const oldPeer = peer;
+    connection = null;
+    peer = null;
+    if (oldConnection) oldConnection.close();
+    if (oldPeer) oldPeer.destroy();
+    ui.createRoom.disabled = false;
+    ui.joinRoom.disabled = false;
+    ui.start.disabled = false;
+    ui.onlineGameStatus.hidden = true;
+    setConnectionStatus("");
+  }
+
+  function createOnlineRoom() {
+    if (typeof window.Peer !== "function") {
+      setConnectionStatus("No se pudo cargar PeerJS. Revisa tu conexión a internet.");
+      return;
+    }
+    closeOnlineConnection();
+    onlineRole = "host";
+    localColor = "red";
+    const code = Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+    setConnectionStatus("Creando sala…");
+    ui.createRoom.disabled = true;
+    ui.joinRoom.disabled = true;
+    ui.start.disabled = true;
+    try {
+      peer = new window.Peer("ludo-" + code);
+      peer.on("open", () => setConnectionStatus("Comparte este código: " + code + ". Esperando a otra persona…"));
+      peer.on("connection", (incoming) => {
+        if (connection) {
+          incoming.close();
+          return;
+        }
+        attachPeerConnection(incoming, "host");
+      });
+      peer.on("error", (error) => {
+        console.error("No se pudo crear la sala online.", error);
+        setConnectionStatus("No se pudo crear la sala. Inténtalo de nuevo.");
+        ui.createRoom.disabled = false;
+        ui.joinRoom.disabled = false;
+        ui.start.disabled = false;
+      });
+    } catch (error) {
+      console.error("No se pudo iniciar PeerJS.", error);
+      setConnectionStatus("No se pudo iniciar la sala online.");
+      closeOnlineConnection();
+    }
+  }
+
+  function joinOnlineRoom() {
+    if (typeof window.Peer !== "function") {
+      setConnectionStatus("No se pudo cargar PeerJS. Revisa tu conexión a internet.");
+      return;
+    }
+    const code = ui.roomCode.value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(code)) {
+      setConnectionStatus("Escribe el código de 6 letras o números.");
+      return;
+    }
+    closeOnlineConnection();
+    onlineRole = "guest";
+    localColor = "yellow";
+    setConnectionStatus("Conectando a la sala " + code + "…");
+    ui.createRoom.disabled = true;
+    ui.joinRoom.disabled = true;
+    ui.start.disabled = true;
+    try {
+      peer = new window.Peer();
+      peer.on("open", () => {
+        connection = peer.connect("ludo-" + code, { reliable: true });
+        attachPeerConnection(connection, "guest");
+      });
+      peer.on("error", (error) => {
+        console.error("No se pudo conectar a la sala online.", error);
+        setConnectionStatus("No se pudo conectar. Verifica el código y que la sala siga abierta.");
+        ui.createRoom.disabled = false;
+        ui.joinRoom.disabled = false;
+        ui.start.disabled = false;
+      });
+    } catch (error) {
+      console.error("No se pudo iniciar PeerJS.", error);
+      setConnectionStatus("No se pudo iniciar la conexión online.");
+      closeOnlineConnection();
+    }
+  }
+
   function isLegalPiece(color, index) {
     return Boolean(game && game.die !== null && game.legal.some((move) =>
       currentPlayer().color === color && move.pieceIndex === index
@@ -620,7 +806,7 @@ try {
         const piece = player.pieces[index];
         const position = piecePosition(player, piece, index, occupancy);
         pawn.userData.target.copy(position.target);
-        const selectable = !game.busy && !game.winner && isLegalPiece(color, index);
+        const selectable = isLocalTurn() && !game.busy && !game.winner && isLegalPiece(color, index);
         pawn.userData.selectable = selectable;
         pawn.userData.highlight.visible = selectable;
       }
@@ -660,6 +846,8 @@ try {
 
   function renderControls() {
     const player = currentPlayer();
+    ui.newGame.disabled = onlineRole === "guest";
+    ui.changePlayers.disabled = onlineRole === "guest";
     ui.moves.replaceChildren();
     ui.moves.hidden = true;
     ui.turnName.textContent = colorName(player.color);
@@ -706,6 +894,13 @@ try {
 
     renderPlayers();
     renderBoard();
+    if (onlineRole && !isLocalTurn()) {
+      ui.roll.disabled = true;
+      ui.pass.disabled = true;
+      for (const choice of ui.moves.querySelectorAll("button")) choice.disabled = true;
+      if (!game.winner) ui.turnSubtitle.textContent = "Esperando la jugada de " + colorName(player.color) + "…";
+    }
+    sendGameState();
   }
 
   function startGame(count) {
@@ -714,6 +909,10 @@ try {
     game = createGame(count);
     ui.setup.hidden = true;
     ui.game.hidden = false;
+    ui.onlineGameStatus.hidden = !onlineRole;
+    ui.onlineGameStatus.textContent = onlineRole === "host" ? "Online · anfitrión (Rojo)" : "Online · invitado (Amarillo)";
+    ui.newGame.disabled = onlineRole === "guest";
+    ui.changePlayers.disabled = onlineRole === "guest";
     ui.die.textContent = "⚀";
     ui.die.classList.remove("rolling");
     buildBoard();
@@ -749,6 +948,10 @@ try {
   }
 
   async function rollDie() {
+    if (onlineRole && !handlingRemoteCommand && currentPlayer().color !== localColor) {
+      sendRemoteCommand({ type: "roll" });
+      return;
+    }
     if (!game || game.busy || game.winner || game.die !== null) return;
     const epoch = gameEpoch;
     game.busy = true;
@@ -759,6 +962,7 @@ try {
     ui.pass.disabled = true;
     ui.turnSubtitle.textContent = "El dado está rodando…";
     setMessage("El dado está rodando…");
+    sendGameState();
     await wait(650);
     if (epoch !== gameEpoch || !game || game.winner) return;
     const value = 1 + Math.floor(Math.random() * 6);
@@ -843,6 +1047,10 @@ try {
   }
 
   async function choosePiece(color, pieceIndex) {
+    if (onlineRole && !handlingRemoteCommand && currentPlayer().color !== localColor) {
+      sendRemoteCommand({ type: "move", pieceIndex });
+      return;
+    }
     if (!game || game.busy || game.winner || !isLegalPiece(color, pieceIndex)) return;
     const epoch = gameEpoch;
     const player = currentPlayer();
@@ -921,6 +1129,10 @@ try {
   }
 
   function passTurn() {
+    if (onlineRole && !handlingRemoteCommand && currentPlayer().color !== localColor) {
+      sendRemoteCommand({ type: "pass" });
+      return;
+    }
     if (!game || game.busy || game.winner || game.die === null || game.legal.length > 0) return;
     const rolledSix = game.die === 6;
     game.die = null;
@@ -940,6 +1152,7 @@ try {
   }
 
   function showSetup() {
+    closeOnlineConnection();
     gameEpoch++;
     game = null;
     if (ui.die) {
@@ -961,7 +1174,12 @@ try {
       updateCountChoices();
     });
   }
-  ui.start.addEventListener("click", () => startGame(chosenCount));
+  ui.start.addEventListener("click", () => {
+    closeOnlineConnection();
+    startGame(chosenCount);
+  });
+  ui.createRoom.addEventListener("click", createOnlineRoom);
+  ui.joinRoom.addEventListener("click", joinOnlineRoom);
   ui.roll.addEventListener("click", rollDie);
   ui.pass.addEventListener("click", passTurn);
   ui.newGame.addEventListener("click", () => startGame(game ? game.count : chosenCount));

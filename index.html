@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#173b32">
-  <meta name="description" content="Juega Ludo en 3D con amigos y familia en el mismo dispositivo.">
+  <meta name="description" content="Juega Ludo en 3D con amigos y familia, en el mismo dispositivo o online.">
   <title>Ludo 3D</title>
   <link rel="stylesheet" href="estilos.css">
   <script type="importmap">
@@ -15,6 +15,7 @@
       }
     }
   </script>
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -36,6 +37,18 @@
         <h1 id="setupTitle">¿Cuántos van a jugar?</h1>
         <p class="muted">Elijan sus colores, lancen el dado y lleven sus cuatro fichas hasta el centro.</p>
       </div>
+      <section class="online-options" aria-labelledby="onlineTitle">
+        <h2 id="onlineTitle">¿Jugar a distancia?</h2>
+        <p class="muted">Crea una sala para 2 jugadores y comparte el código con otra persona.</p>
+        <div class="online-actions">
+          <button type="button" id="createRoomBtn">Crear sala online</button>
+          <label class="room-entry">Código de sala
+            <input id="roomCodeInput" type="text" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Código de sala">
+          </label>
+          <button type="button" id="joinRoomBtn">Unirme</button>
+        </div>
+        <p id="connectionStatus" class="connection-status" aria-live="polite"></p>
+      </section>
       <div class="player-count" role="group" aria-label="Cantidad de jugadores">
         <button type="button" class="count-choice" data-count="2" aria-pressed="false">
           <span class="count-number">2</span><span>jugadores</span>
@@ -66,6 +79,7 @@
           </div>
         </div>
         <div class="heading-actions">
+          <span id="onlineGameStatus" class="online-game-status" hidden></span>
           <button type="button" id="changePlayersBtn" class="quiet-button">Cambiar jugadores</button>
           <button type="button" id="newGameBtn" class="new-game-button">↻ Nueva partida</button>
         </div>
