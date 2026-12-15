@@ -78,27 +78,65 @@ try {
     [53, { type: "penalty", name: "Último desafío", color: "#dc6c78", description: "Si fallas: pierdes tu siguiente turno." }]
   ]);
   const MATH_QUESTIONS = [
-    { question: "¿Cuánto es 8 × 7?", answers: ["54", "56", "64", "48"], correct: "56" },
-    { question: "¿Cuánto es 72 ÷ 8?", answers: ["8", "9", "7", "6"], correct: "9" },
-    { question: "¿Cuánto es 125 + 75?", answers: ["190", "200", "210", "180"], correct: "200" },
-    { question: "¿Cuánto es 15 × 6?", answers: ["80", "90", "96", "75"], correct: "90" },
-    { question: "¿Cuánto es 144 ÷ 12?", answers: ["10", "11", "12", "14"], correct: "12" },
-    { question: "¿Cuánto es 19 + 27?", answers: ["46", "45", "44", "47"], correct: "46" },
-    { question: "¿Cuánto es 9²?", answers: ["81", "18", "72", "99"], correct: "81" },
-    { question: "¿Cuánto es 3/4 de 20?", answers: ["12", "15", "16", "18"], correct: "15" },
-    { question: "¿Cuál es el 25% de 80?", answers: ["20", "25", "30", "40"], correct: "20" },
-    { question: "Resuelve: 5 + 3 × 4", answers: ["32", "17", "23", "27"], correct: "17" },
-    { question: "¿Cuánto es 6 × 12?", answers: ["72", "68", "76", "62"], correct: "72" },
-    { question: "¿Cuánto es 180 ÷ 15?", answers: ["10", "12", "14", "15"], correct: "12" },
-    { question: "¿Cuál es la mitad de 246?", answers: ["123", "126", "113", "132"], correct: "123" },
-    { question: "Resuelve: 40 - 7 × 4", answers: ["12", "132", "18", "28"], correct: "12" },
-    { question: "¿Cuánto es 11²?", answers: ["121", "111", "22", "131"], correct: "121" },
-    { question: "¿Cuánto es 2/5 de 50?", answers: ["20", "25", "10", "30"], correct: "20" },
-    { question: "¿Cuál es el perímetro de un cuadrado de 6 cm?", answers: ["12 cm", "18 cm", "24 cm", "36 cm"], correct: "24 cm" },
-    { question: "¿Cuánto es 360 ÷ 6?", answers: ["50", "60", "70", "80"], correct: "60" },
-    { question: "Resuelve: (12 + 8) × 3", answers: ["36", "44", "60", "72"], correct: "60" },
-    { question: "¿Cuánto es 85 - 38?", answers: ["47", "53", "43", "57"], correct: "47" }
+    { topic: "Ecuaciones lineales", level: "fácil", question: "Resuelve: x + 7 = 16", answers: ["7", "8", "9", "10"], correct: "9" },
+    { topic: "Ecuaciones lineales", level: "fácil", question: "Resuelve: 2x = 18", answers: ["8", "9", "10", "12"], correct: "9" },
+    { topic: "Ecuaciones lineales", level: "fácil", question: "Resuelve: 3x + 2 = 17", answers: ["4", "5", "6", "7"], correct: "5" },
+    { topic: "Permutaciones 1-2-3", level: "fácil", question: "¿Cuántos órdenes distintos se forman con 1, 2 y 3 sin repetir?", answers: ["3", "5", "6", "9"], correct: "6" },
+    { topic: "Permutaciones 1-2-3", level: "fácil", question: "Con 1, 2 y 3, ¿cuántos órdenes terminan en 3?", answers: ["1", "2", "3", "6"], correct: "2" },
+    { topic: "Porcentajes", level: "fácil", question: "¿Cuánto es el 10% de 180?", answers: ["10", "18", "20", "28"], correct: "18" },
+    { topic: "Porcentajes", level: "fácil", question: "Una mochila cuesta S/ 60 y tiene 10% de descuento. ¿Cuánto pagas?", answers: ["S/ 50", "S/ 54", "S/ 56", "S/ 59"], correct: "S/ 54" },
+    { topic: "Porcentajes", level: "fácil", question: "¿Cuánto es el 25% de 120?", answers: ["20", "25", "30", "40"], correct: "30" },
+    { topic: "Cálculo", level: "fácil", question: "¿Cuánto es 8 × 7?", answers: ["54", "56", "64", "48"], correct: "56" },
+    { topic: "Cálculo", level: "fácil", question: "¿Cuánto es 72 ÷ 8?", answers: ["8", "9", "7", "6"], correct: "9" },
+    { topic: "Cálculo", level: "fácil", question: "¿Cuánto es 85 − 38?", answers: ["47", "53", "43", "57"], correct: "47" },
+
+    { topic: "Ecuaciones lineales", level: "medio", question: "Resuelve: 3x + 5 = 26", answers: ["6", "7", "8", "9"], correct: "7" },
+    { topic: "Ecuaciones lineales", level: "medio", question: "Resuelve: 4x − 6 = 2x + 8", answers: ["5", "6", "7", "8"], correct: "7" },
+    { topic: "Ecuaciones lineales", level: "medio", question: "Resuelve: 2(x + 4) = 22", answers: ["6", "7", "8", "9"], correct: "7" },
+    { topic: "Permutaciones 1-2-3", level: "medio", question: "Con 1, 2 y 3, ¿cuántos órdenes hay si el 1 no puede ir primero?", answers: ["2", "3", "4", "5"], correct: "4" },
+    { topic: "Permutaciones 1-2-3", level: "medio", question: "Con 1, 2 y 3, ¿cuántos órdenes tienen el 2 en medio?", answers: ["1", "2", "3", "4"], correct: "2" },
+    { topic: "Permutaciones 1-2-3", level: "medio", question: "En los órdenes de 1, 2 y 3, ¿en cuántos aparece el 1 antes que el 2?", answers: ["2", "3", "4", "6"], correct: "3" },
+    { topic: "Porcentajes", level: "medio", question: "¿Cuánto es el 15% de 260?", answers: ["26", "36", "39", "46"], correct: "39" },
+    { topic: "Porcentajes", level: "medio", question: "Un precio de S/ 80 aumenta 20%. ¿Cuál es el nuevo precio?", answers: ["S/ 88", "S/ 94", "S/ 96", "S/ 100"], correct: "S/ 96" },
+    { topic: "Porcentajes", level: "medio", question: "Un artículo cuesta S/ 240 y tiene 25% de descuento. ¿Cuánto pagas?", answers: ["S/ 160", "S/ 170", "S/ 180", "S/ 200"], correct: "S/ 180" },
+    { topic: "Cálculo", level: "medio", question: "Resuelve respetando el orden: 3² + 4²", answers: ["25", "49", "36", "12"], correct: "25" },
+    { topic: "Cálculo", level: "medio", question: "¿Cuánto es 120 ÷ 8 + 7?", answers: ["20", "22", "24", "27"], correct: "22" },
+    { topic: "Cálculo", level: "medio", question: "¿Cuánto es 6 × 7 − 9?", answers: ["31", "33", "35", "39"], correct: "33" },
+
+    { topic: "Ecuaciones lineales", level: "difícil", question: "Resuelve: 5(x − 2) = 3x + 8", answers: ["7", "8", "9", "10"], correct: "9" },
+    { topic: "Ecuaciones lineales", level: "difícil", question: "Resuelve: 3(2x − 1) = 4x + 13", answers: ["7", "8", "9", "10"], correct: "8" },
+    { topic: "Ecuaciones lineales", level: "difícil", question: "Resuelve: 2(x + 5) = 3(x − 1)", answers: ["11", "12", "13", "14"], correct: "13" },
+    { topic: "Permutaciones 1-2-3", level: "difícil", question: "Con 1, 2 y 3, ¿cuántos órdenes hay si 1 no va primero y 3 no va al final?", answers: ["2", "3", "4", "5"], correct: "3" },
+    { topic: "Permutaciones 1-2-3", level: "difícil", question: "Con 1, 2 y 3, ¿cuántos órdenes tienen al 1 antes que al 2 y al 2 antes que al 3?", answers: ["1", "2", "3", "6"], correct: "1" },
+    { topic: "Permutaciones 1-2-3", level: "difícil", question: "¿Cuántos órdenes de 1, 2 y 3 tienen juntos al 2 y al 3? (Pueden ir 23 o 32)", answers: ["2", "3", "4", "6"], correct: "4" },
+    { topic: "Porcentajes", level: "difícil", question: "Un producto de S/ 250 baja 20% y luego sube 10%. ¿Cuál es su precio final?", answers: ["S/ 200", "S/ 215", "S/ 220", "S/ 225"], correct: "S/ 220" },
+    { topic: "Porcentajes", level: "difícil", question: "El 30% de un número es 45. ¿Cuál es el número?", answers: ["120", "135", "150", "180"], correct: "150" },
+    { topic: "Porcentajes", level: "difícil", question: "Después de un descuento de 15%, un artículo cuesta S/ 170. ¿Cuál era su precio original?", answers: ["S/ 190", "S/ 195", "S/ 200", "S/ 210"], correct: "S/ 200" },
+    { topic: "Cálculo", level: "difícil", question: "¿Cuánto es (18 ÷ 3) + 4 × 5?", answers: ["26", "30", "34", "50"], correct: "26" },
+    { topic: "Cálculo", level: "difícil", question: "¿Cuánto es 2³ × 5 − 6?", answers: ["28", "32", "34", "40"], correct: "34" },
+    { topic: "Cálculo", level: "difícil", question: "¿Cuánto es 144 ÷ 12 + 3?", answers: ["12", "15", "18", "21"], correct: "15" },
+
+    { topic: "Probabilidad", level: "fácil", question: "Una bolsa tiene 3 bolas rojas y 1 azul. ¿Cuál es la probabilidad de sacar la azul?", answers: ["1/2", "1/3", "1/4", "3/4"], correct: "1/4" },
+    { topic: "Probabilidad", level: "fácil", question: "Lanzas un dado justo. ¿Cuál es la probabilidad de obtener un número par?", answers: ["1/6", "1/3", "1/2", "2/3"], correct: "1/2" },
+    { topic: "Probabilidad", level: "fácil", question: "Lanzas una moneda justa. ¿Cuál es la probabilidad de obtener cara?", answers: ["1/4", "1/3", "1/2", "3/4"], correct: "1/2" },
+    { topic: "Probabilidad", level: "medio", question: "Una bolsa tiene 4 fichas rojas y 3 azules. ¿Cuál es la probabilidad de sacar una azul?", answers: ["3/7", "4/7", "1/3", "3/4"], correct: "3/7" },
+    { topic: "Probabilidad", level: "medio", question: "Lanzas dos monedas justas. ¿Cuál es la probabilidad de obtener dos sellos?", answers: ["1/2", "1/3", "1/4", "3/4"], correct: "1/4" },
+    { topic: "Probabilidad", level: "medio", question: "Lanzas un dado. ¿Cuál es la probabilidad de obtener más de 4?", answers: ["1/6", "1/3", "1/2", "2/3"], correct: "1/3" },
+    { topic: "Probabilidad", level: "medio", question: "Hay 3 bolas blancas y 2 negras. Sin devolverlas, ¿cuál es la probabilidad de sacar 2 negras seguidas?", answers: ["1/5", "1/10", "2/5", "1/4"], correct: "1/10" },
+    { topic: "Probabilidad", level: "difícil", question: "Lanzas dos dados. ¿Cuál es la probabilidad de que la suma sea 7?", answers: ["1/12", "1/6", "1/4", "7/36"], correct: "1/6" },
+    { topic: "Probabilidad", level: "difícil", question: "Una bolsa tiene 5 bolas rojas y 3 azules. Sin devolverlas, ¿cuál es la probabilidad de sacar 2 azules?", answers: ["3/28", "3/14", "1/8", "2/7"], correct: "3/28" },
+    { topic: "Probabilidad", level: "difícil", question: "Lanzas una moneda y un dado. ¿Cuál es la probabilidad de obtener cara y un número mayor que 4?", answers: ["1/12", "1/6", "1/4", "1/3"], correct: "1/6" },
+    { topic: "Probabilidad", level: "difícil", question: "En tarjetas 1, 2 y 3, eliges 2 sin reemplazo. ¿Cuál es la probabilidad de que sumen 4?", answers: ["1/6", "1/3", "1/2", "2/3"], correct: "1/3" }
   ];
+
+  function chooseMathQuestion() {
+    const difficultyRoll = Math.random();
+    const level = difficultyRoll < 0.2 ? "fácil" : difficultyRoll < 0.7 ? "medio" : "difícil";
+    const isProbabilityQuestion = Math.random() < 0.25;
+    const questions = MATH_QUESTIONS.filter((item) => item.level === level &&
+      (item.topic === "Probabilidad") === isProbabilityQuestion);
+    return questions[Math.floor(Math.random() * questions.length)];
+  }
   const board = $("#board");
   const ui = {
     setup: $("#setupScreen"),
@@ -1043,10 +1081,10 @@ try {
     const challenge = CHALLENGE_TILES.get(index);
     if (!challenge) return Promise.resolve(true);
 
-    const sample = MATH_QUESTIONS[Math.floor(Math.random() * MATH_QUESTIONS.length)];
-    ui.mathEffectLabel.textContent = "CASILLA " + challenge.name.toUpperCase();
+    const sample = chooseMathQuestion();
+    ui.mathEffectLabel.textContent = "CASILLA " + challenge.name.toUpperCase() + " · NIVEL " + sample.level.toUpperCase();
     ui.mathEffectDescription.textContent = challenge.description;
-    ui.mathQuestion.textContent = sample.question;
+    ui.mathQuestion.textContent = sample.topic + ": " + sample.question;
     ui.mathFeedback.textContent = "";
     ui.mathAnswers.replaceChildren();
 
