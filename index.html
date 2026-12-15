@@ -16,7 +16,7 @@
     }
   </script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body>
   <main class="page-shell">
@@ -34,14 +34,17 @@
     <section id="setupScreen" class="setup-screen card" aria-labelledby="setupTitle">
       <div class="setup-copy">
         <p class="eyebrow">EL CLÁSICO DE SIEMPRE</p>
-        <h1 id="setupTitle">¿Cuántos van a jugar?</h1>
-        <p class="muted">Elijan sus colores, lancen el dado y lleven sus cuatro fichas hasta el centro.</p>
+          <h1 id="setupTitle">¡Bienvenido a Ludo 3D!</h1>
+        <p class="muted">Escribe los nombres, elijan cuántos jugarán y prepárense para llegar a la meta.</p>
       </div>
       <section class="online-options" aria-labelledby="onlineTitle">
         <h2 id="onlineTitle">¿Jugar a distancia?</h2>
         <p class="muted">Elige 2, 3 o 4 jugadores y crea una sala. Comparte el código para que se unan las demás personas.</p>
         <div class="online-actions">
           <button type="button" id="createRoomBtn" disabled>Crear sala online</button>
+          <label class="room-entry">Tu nombre online
+            <input id="onlinePlayerName" type="text" maxlength="20" autocomplete="name" placeholder="Escribe tu nombre" aria-label="Tu nombre para jugar online">
+          </label>
           <label class="room-entry">Código de sala
             <input id="roomCodeInput" type="text" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Código de sala">
           </label>
@@ -60,6 +63,11 @@
           <span class="count-number">4</span><span>jugadores</span>
         </button>
       </div>
+      <section class="player-name-panel" aria-labelledby="playerNamesTitle">
+        <h2 id="playerNamesTitle">¿Quiénes van a jugar?</h2>
+        <p class="muted">Escribe un nombre para cada color. Se verá durante toda la partida.</p>
+        <div id="playerNameFields" class="player-name-fields"></div>
+      </section>
       <button type="button" id="startGameBtn" class="primary start-button" disabled>Empezar partida <span aria-hidden="true">→</span></button>
       <div class="quick-rules">
         <span>🎲 Necesitas un 6 para salir</span>

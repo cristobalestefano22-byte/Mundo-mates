@@ -123,6 +123,14 @@ h1, h2, p { margin-top: 0; }
 }
 .count-number { font-size: 2rem; line-height: 1.1; }
 .count-choice > span:last-child { font-size: .82rem; }
+.player-name-panel { width: min(100%, 620px); text-align: left; }
+.player-name-panel h2 { margin: 0 0 4px; font-size: 1.08rem; text-align: center; }
+.player-name-panel > .muted { margin: 0 0 12px; font-size: .84rem; text-align: center; }
+.player-name-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.player-name-field { display: grid; gap: 5px; color: var(--player-color); font-size: .78rem; font-weight: 900; }
+.player-name-field input, #onlinePlayerName { width: 100%; min-height: 44px; border: 2px solid #b5c8bc; border-radius: 12px; padding: .55rem .7rem; color: var(--ink); background: #fffdf7; font: inherit; font-size: .95rem; font-weight: 700; letter-spacing: normal; text-transform: none; }
+.player-name { display: grid; gap: 2px; }
+.player-color-label { color: var(--muted); font-size: .7rem; font-weight: 700; }
 .primary {
   border-color: var(--primary);
   background: linear-gradient(135deg, #328a66, #216547);
@@ -137,7 +145,7 @@ h1, h2, p { margin-top: 0; }
 .online-actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 8px; }
 .online-actions button { min-height: 44px; }
 .room-entry { display: grid; gap: 4px; color: var(--muted); font-size: .74rem; font-weight: 900; text-align: left; }
-.room-entry input { width: 116px; min-height: 44px; border: 2px solid #b5c8bc; border-radius: 12px; padding: .55rem .7rem; color: var(--ink); background: #fffdf7; font: inherit; font-size: .95rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+#roomCodeInput { width: 116px; min-height: 44px; border: 2px solid #b5c8bc; border-radius: 12px; padding: .55rem .7rem; color: var(--ink); background: #fffdf7; font: inherit; font-size: .95rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
 .connection-status { min-height: 1.2em; margin: 10px 0 0 !important; color: var(--primary-dark); font-size: .82rem !important; font-weight: 800; }
 .online-game-status { padding: 8px 11px; border: 1px solid #a9c9b3; border-radius: 12px; color: var(--primary-dark); background: #e8f4e9; font-size: .78rem; font-weight: 900; }
 .quick-rules { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; color: var(--muted); font-size: .76rem; font-weight: 800; }

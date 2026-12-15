@@ -155,6 +155,8 @@ try {
     playerCount: $("#playerCountLabel"),
     createRoom: $("#createRoomBtn"),
     joinRoom: $("#joinRoomBtn"),
+    onlinePlayerName: $("#onlinePlayerName"),
+    playerNameFields: $("#playerNameFields"),
     roomCode: $("#roomCodeInput"),
     connectionStatus: $("#connectionStatus"),
     onlineGameStatus: $("#onlineGameStatus"),
@@ -191,6 +193,7 @@ try {
   let localColor = null;
   let handlingRemoteCommand = false;
   let roomStarted = false;
+  let onlinePlayerNames = new Map();
 
   const pawnMeshes = new Map();
   const baseSlots = new Map();
@@ -548,11 +551,17 @@ try {
     resizeBoard();
   }
 
-  function createGame(count) {
+  function cleanPlayerName(value, fallback) {
+    const name = String(value || "").trim().replace(/\s+/g, " ").slice(0, 20);
+    return name || fallback;
+  }
+
+  function createGame(count, namesByColor = {}) {
     const activeColors = PLAYER_SETS[count] || PLAYER_SETS[4];
     return {
       players: activeColors.map((color) => ({
         color,
+        name: cleanPlayerName(namesByColor[color], "Jugador " + colorName(color)),
         pieces: Array.from({ length: 4 }, () => ({ progress: -1 })),
         shield: false,
         skipNextTurn: false
@@ -595,6 +604,38 @@ try {
     return COLORS[color].name;
   }
 
+  function playerLabel(player) {
+    return player.name + " · " + colorName(player.color);
+  }
+
+  function readLocalPlayerNames() {
+    return Object.fromEntries([...ui.playerNameFields.querySelectorAll("input")]
+      .map((input) => [input.dataset.color, cleanPlayerName(input.value, "Jugador " + colorName(input.dataset.color))]));
+  }
+
+  function renderPlayerNameFields() {
+    if (!ui.playerNameFields) return;
+    const names = readLocalPlayerNames();
+    const colors = PLAYER_SETS[chosenCount] || PLAYER_SETS[4];
+    ui.playerNameFields.replaceChildren();
+    for (const color of colors) {
+      const label = document.createElement("label");
+      label.className = "player-name-field";
+      label.style.setProperty("--player-color", COLORS[color].hex);
+      label.textContent = colorName(color);
+      const input = document.createElement("input");
+      input.type = "text";
+      input.maxLength = 20;
+      input.autocomplete = "name";
+      input.placeholder = "Nombre del jugador";
+      input.value = names[color] || "";
+      input.dataset.color = color;
+      input.setAttribute("aria-label", "Nombre del jugador " + colorName(color));
+      label.append(input);
+      ui.playerNameFields.append(label);
+    }
+  }
+
   function colorTint(color) {
     const tints = {
       red: "#ffc7c7",
@@ -606,7 +647,7 @@ try {
   }
 
   function setCurrentTurnMessage(message) {
-    ui.turnName.textContent = colorName(currentPlayer().color);
+    ui.turnName.textContent = playerLabel(currentPlayer());
     ui.turnIndicator.style.backgroundColor = COLORS[currentPlayer().color].hex;
     ui.turnIndicator.style.boxShadow = "0 0 0 5px " + colorTint(currentPlayer().color);
     ui.turnSubtitle.textContent = message;
@@ -685,11 +726,14 @@ try {
           return;
         }
         connectionColors.set(dataConnection.peer, assignedColor);
-        dataConnection.send({ type: "welcome", color: assignedColor, count: chosenCount });
+        const guestName = cleanPlayerName(dataConnection.metadata?.name, "Jugador " + colorName(assignedColor));
+        onlinePlayerNames.set(assignedColor, guestName);
+        dataConnection.send({ type: "welcome", color: assignedColor, count: chosenCount, name: guestName });
         updateRoomWaitingStatus();
         if (connectionColors.size === chosenCount - 1) {
           roomStarted = true;
-          startGame(chosenCount);
+          onlinePlayerNames.set("red", cleanPlayerName(ui.onlinePlayerName.value, "Anfitrión"));
+          startGame(chosenCount, Object.fromEntries(onlinePlayerNames));
         }
       } else {
         setConnectionStatus("Conectado. Esperando a que se complete la sala…");
@@ -703,6 +747,7 @@ try {
       } else if (role === "guest" && data.type === "welcome" && PLAYER_COLORS.includes(data.color)) {
         localColor = data.color;
         chosenCount = PLAYER_SETS[data.count] ? data.count : 2;
+        ui.onlinePlayerName.value = cleanPlayerName(data.name, "Jugador " + colorName(localColor));
         ui.onlineGameStatus.hidden = false;
         ui.onlineGameStatus.textContent = "Online · invitado (" + colorName(localColor) + ")";
       } else if (role === "guest" && data.type === "state" && data.game &&
@@ -715,7 +760,7 @@ try {
         ui.setup.hidden = true;
         ui.game.hidden = false;
         ui.onlineGameStatus.hidden = false;
-        ui.onlineGameStatus.textContent = "Online · invitado (" + colorName(localColor || "yellow") + ")";
+        ui.onlineGameStatus.textContent = "Online · " + playerLabel(game.players.find((item) => item.color === localColor) || game.players[0]);
         ui.die.textContent = game.die ? DIE_GLYPHS[game.die] : "⚀";
         buildBoard();
         renderControls();
@@ -751,6 +796,7 @@ try {
     peer = null;
     roomConnections.clear();
     connectionColors.clear();
+    onlinePlayerNames.clear();
     if (oldConnection) oldConnection.close();
     if (oldPeer) oldPeer.destroy();
     ui.createRoom.disabled = false;
@@ -766,9 +812,16 @@ try {
       setConnectionStatus("No se pudo cargar PeerJS. Revisa tu conexión a internet.");
       return;
     }
+    const hostName = String(ui.onlinePlayerName.value || "").trim();
+    if (!hostName) {
+      setConnectionStatus("Escribe tu nombre antes de crear la sala.");
+      ui.onlinePlayerName.focus();
+      return;
+    }
     closeOnlineConnection();
     onlineRole = "host";
     localColor = "red";
+    onlinePlayerNames = new Map([["red", cleanPlayerName(hostName, "Anfitrión")]]);
     roomStarted = false;
     const code = Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
     setConnectionStatus("Creando sala para " + chosenCount + " jugadores…");
@@ -813,6 +866,12 @@ try {
       setConnectionStatus("Escribe el código de 6 letras o números.");
       return;
     }
+    const guestName = String(ui.onlinePlayerName.value || "").trim();
+    if (!guestName) {
+      setConnectionStatus("Escribe tu nombre antes de unirte.");
+      ui.onlinePlayerName.focus();
+      return;
+    }
     closeOnlineConnection();
     onlineRole = "guest";
     localColor = null;
@@ -824,7 +883,7 @@ try {
     try {
       peer = new window.Peer();
       peer.on("open", () => {
-        connection = peer.connect("ludo-" + code, { reliable: true });
+        connection = peer.connect("ludo-" + code, { reliable: true, metadata: { name: cleanPlayerName(guestName, "Jugador") } });
         attachPeerConnection(connection, "guest");
       });
       peer.on("error", (error) => {
@@ -919,7 +978,11 @@ try {
       dot.setAttribute("aria-hidden", "true");
       const name = document.createElement("span");
       name.className = "player-name";
-      name.textContent = colorName(player.color);
+      name.textContent = player.name;
+      const colorLabel = document.createElement("small");
+      colorLabel.className = "player-color-label";
+      colorLabel.textContent = colorName(player.color);
+      name.append(colorLabel);
       const stats = document.createElement("span");
       stats.className = "player-stats";
       const home = player.pieces.filter((piece) => piece.progress === -1).length;
@@ -945,12 +1008,13 @@ try {
     ui.changePlayers.disabled = onlineRole === "guest";
     ui.moves.replaceChildren();
     ui.moves.hidden = true;
-    ui.turnName.textContent = colorName(player.color);
+    ui.turnName.textContent = playerLabel(player);
     ui.turnIndicator.style.backgroundColor = COLORS[player.color].hex;
     ui.turnIndicator.style.boxShadow = "0 0 0 5px " + colorTint(player.color);
 
     if (game.winner) {
-      const winnerName = colorName(game.winner);
+      const winner = game.players.find((item) => item.color === game.winner);
+      const winnerName = winner ? playerLabel(winner) : colorName(game.winner);
       ui.turnSubtitle.textContent = winnerName + " ganó la partida.";
       ui.message.textContent = "🏆 ¡" + winnerName + " llevó sus cuatro fichas a la meta!";
       ui.roll.disabled = true;
@@ -998,14 +1062,14 @@ try {
     sendGameState();
   }
 
-  function startGame(count) {
+  function startGame(count, namesByColor = readLocalPlayerNames()) {
     gameEpoch++;
     chosenCount = count;
-    game = createGame(count);
+    game = createGame(count, namesByColor);
     ui.setup.hidden = true;
     ui.game.hidden = false;
     ui.onlineGameStatus.hidden = !onlineRole;
-    ui.onlineGameStatus.textContent = onlineRole === "host" ? "Online · anfitrión (Rojo)" : "Online · invitado (Amarillo)";
+    ui.onlineGameStatus.textContent = onlineRole === "host" ? "Online · " + playerLabel(game.players[0]) : "Online";
     ui.newGame.disabled = onlineRole === "guest";
     ui.changePlayers.disabled = onlineRole === "guest";
     ui.die.textContent = "⚀";
@@ -1017,7 +1081,7 @@ try {
     });
     setMessage(threeFailed
       ? "La vista 3D no está disponible; puedes seguir jugando con los botones de fichas."
-      : "Turno de " + colorName(currentPlayer().color) + ". Tira el dado.");
+      : "Turno de " + playerLabel(currentPlayer()) + ". Tira el dado.");
     renderControls();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1246,6 +1310,7 @@ try {
     for (const button of ui.countButtons) {
       button.setAttribute("aria-pressed", Number(button.dataset.count) === chosenCount ? "true" : "false");
     }
+    renderPlayerNameFields();
   }
 
   function showSetup() {
@@ -1272,14 +1337,16 @@ try {
     });
   }
   ui.start.addEventListener("click", () => {
+    const names = readLocalPlayerNames();
     closeOnlineConnection();
-    startGame(chosenCount);
+    startGame(chosenCount, names);
   });
   ui.createRoom.addEventListener("click", createOnlineRoom);
   ui.joinRoom.addEventListener("click", joinOnlineRoom);
   ui.roll.addEventListener("click", rollDie);
   ui.pass.addEventListener("click", passTurn);
-  ui.newGame.addEventListener("click", () => startGame(game ? game.count : chosenCount));
+  ui.newGame.addEventListener("click", () => startGame(game ? game.count : chosenCount,
+    game ? Object.fromEntries(game.players.map((player) => [player.color, player.name])) : readLocalPlayerNames()));
   ui.changePlayers.addEventListener("click", showSetup);
   buildBoard();
   updateCountChoices();
