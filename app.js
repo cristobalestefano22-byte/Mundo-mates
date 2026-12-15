@@ -1186,4 +1186,8 @@ try {
   ui.changePlayers.addEventListener("click", showSetup);
   buildBoard();
   updateCountChoices();
+  ui.start.disabled = false;
+  ui.createRoom.disabled = false;
+  ui.joinRoom.disabled = false;
+  setConnectionStatus("");
 })();
