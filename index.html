@@ -16,7 +16,7 @@
     }
   </script>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body>
   <main class="page-shell">
@@ -39,15 +39,15 @@
       </div>
       <section class="online-options" aria-labelledby="onlineTitle">
         <h2 id="onlineTitle">¿Jugar a distancia?</h2>
-        <p class="muted">Crea una sala para 2 jugadores y comparte el código con otra persona.</p>
+        <p class="muted">Elige 2, 3 o 4 jugadores y crea una sala. Comparte el código para que se unan las demás personas.</p>
         <div class="online-actions">
-          <button type="button" id="createRoomBtn">Crear sala online</button>
+          <button type="button" id="createRoomBtn" disabled>Crear sala online</button>
           <label class="room-entry">Código de sala
             <input id="roomCodeInput" type="text" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Código de sala">
           </label>
-          <button type="button" id="joinRoomBtn">Unirme</button>
+          <button type="button" id="joinRoomBtn" disabled>Unirme</button>
         </div>
-        <p id="connectionStatus" class="connection-status" aria-live="polite"></p>
+        <p id="connectionStatus" class="connection-status" aria-live="polite">Cargando el juego…</p>
       </section>
       <div class="player-count" role="group" aria-label="Cantidad de jugadores">
         <button type="button" class="count-choice" data-count="2" aria-pressed="false">
@@ -60,7 +60,7 @@
           <span class="count-number">4</span><span>jugadores</span>
         </button>
       </div>
-      <button type="button" id="startGameBtn" class="primary start-button">Empezar partida <span aria-hidden="true">→</span></button>
+      <button type="button" id="startGameBtn" class="primary start-button" disabled>Empezar partida <span aria-hidden="true">→</span></button>
       <div class="quick-rules">
         <span>🎲 Necesitas un 6 para salir</span>
         <span>⭐ Las estrellas son casillas seguras</span>
